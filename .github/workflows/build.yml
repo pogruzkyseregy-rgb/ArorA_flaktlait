@@ -11,5 +11,10 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f AvrorA.zip ]; then unzip -qo AvrorA.zip -d /tmp/p && cp -a /tmp/p/. . ; fi
+          top=0; best=""
+          for z in *.zip; do
+            v=$(unzip -p "$z" VERSION 2>/dev/null || echo 0)
+            if [ "${v:-0}" -gt "$top" ]; then top=$v; best=$z; fi
+          done
+          if [ -n "$best" ]; then echo "Беру $best, выпуск $top"; unzip -qo "$best" -d /tmp/p; cp -a /tmp/p/. .; fi
           bash tools/build.sh
